@@ -1,4 +1,7 @@
 (function () {
+  // Paste your Formspree form address here, for example "https://formspree.io/f/abcdwxyz".
+  // Both the consultation form and the guide form post to it. Leave it empty to use the fallbacks.
+  var FORMSPREE_URL = "";
   document.documentElement.classList.add("js");
   var yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
 
@@ -70,8 +73,8 @@
   });
 
   // Guide download. The form must be completed before the PDF link is revealed.
-  // To record requests, set GUIDE_ENDPOINT to a form service address (Formspree, Netlify Forms, and so on).
-  var GUIDE_ENDPOINT = "";
+  // Requests are recorded when FORMSPREE_URL (top of this file) is set.
+  var GUIDE_ENDPOINT = FORMSPREE_URL;
   var gform = document.getElementById("guide-form");
   if (gform) {
     var gstatus = document.getElementById("guide-status");
@@ -93,7 +96,7 @@
       });
       if (first) { gsay("Please complete the highlighted fields to download your guide."); first.focus(); return; }
       if (gform.elements["_gotcha"].value) return;
-      var data = { guide: gform.dataset.guide };
+      var data = { _subject: "JCLA Ventures " + gform.dataset.guide + " guide request", form_type: "guide", guide: gform.dataset.guide };
       Array.prototype.forEach.call(gform.elements, function (f) { if (f.name && f.name !== "_gotcha") data[f.name] = f.value.trim(); });
       if (!GUIDE_ENDPOINT) { reveal(); return; }
       gsay("Preparing your guide...");
@@ -104,8 +107,8 @@
   }
 
   // Consultation form. Opens a prefilled email to Lesa so it works on any static host.
-  // To post to a form service instead (Formspree, Netlify Forms), set FORM_ENDPOINT.
-  var FORM_ENDPOINT = "";
+  // With FORMSPREE_URL set, the form posts there. Otherwise it opens a prefilled email.
+  var FORM_ENDPOINT = FORMSPREE_URL;
   var TO = "lesa@jclaventures.com";
   var form = document.getElementById("consult-form");
   if (!form) return;
@@ -127,6 +130,8 @@
       return;
     }
     var data = {
+      _subject: "JCLA Ventures consultation request",
+      form_type: "consultation",
       name: name.value.trim(),
       company: document.getElementById("f-company").value.trim(),
       email: email.value.trim(),
