@@ -149,7 +149,13 @@
       }).then(function (r) {
         if (!r.ok) throw new Error("bad status");
         form.reset();
-        say("Thank you. Lesa will be in touch soon.");
+        status.hidden = true;
+        form.hidden = true;
+        var thanks = document.getElementById("consult-thanks");
+        thanks.hidden = false;
+        thanks.classList.add("in");
+        thanks.focus({ preventScroll: true });
+        thanks.scrollIntoView({ block: "center" });
       }).catch(function () {
         say("Something went wrong. Please email " + TO + " or call 502.821.2853.");
       });
