@@ -26,6 +26,15 @@
     items.forEach(function (el) { el.classList.add("in"); });
   }
 
+  // Services dropdown toggle for keyboard and touch
+  document.querySelectorAll(".has-sub").forEach(function (g) {
+    var b = g.querySelector(".sub-toggle");
+    b.addEventListener("click", function () {
+      var o = g.classList.toggle("open");
+      b.setAttribute("aria-expanded", String(o));
+    });
+  });
+
   // Header turns solid after the hero
   var header = document.querySelector("header.site");
   function onScroll() { header.classList.toggle("solid", window.scrollY > 40); }
@@ -59,6 +68,40 @@
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
     });
   });
+
+  // Guide download. The form must be completed before the PDF link is revealed.
+  // To record requests, set GUIDE_ENDPOINT to a form service address (Formspree, Netlify Forms, and so on).
+  var GUIDE_ENDPOINT = "";
+  var gform = document.getElementById("guide-form");
+  if (gform) {
+    var gstatus = document.getElementById("guide-status");
+    var gdone = document.getElementById("guide-done");
+    var req = gform.querySelectorAll("[required]");
+    function gsay(m) { gstatus.hidden = false; gstatus.textContent = m; }
+    function reveal() {
+      gform.hidden = true; gdone.hidden = false;
+      var link = document.getElementById("guide-link");
+      link.focus();
+    }
+    gform.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var first = null;
+      req.forEach(function (f) {
+        var ok = f.value.trim() !== "" && f.validity.valid;
+        f.setAttribute("aria-invalid", String(!ok));
+        if (!ok && !first) first = f;
+      });
+      if (first) { gsay("Please complete the highlighted fields to download your guide."); first.focus(); return; }
+      if (gform.elements["_gotcha"].value) return;
+      var data = { guide: gform.dataset.guide };
+      Array.prototype.forEach.call(gform.elements, function (f) { if (f.name && f.name !== "_gotcha") data[f.name] = f.value.trim(); });
+      if (!GUIDE_ENDPOINT) { reveal(); return; }
+      gsay("Preparing your guide...");
+      fetch(GUIDE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+        .then(function (r) { if (!r.ok) throw new Error("bad status"); reveal(); })
+        .catch(function () { gsay("Something went wrong. Please try again, or email lesa@jclaventures.com and we will send the guide directly."); });
+    });
+  }
 
   // Consultation form. Opens a prefilled email to Lesa so it works on any static host.
   // To post to a form service instead (Formspree, Netlify Forms), set FORM_ENDPOINT.
