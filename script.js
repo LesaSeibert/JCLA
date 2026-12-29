@@ -1,6 +1,6 @@
 (function () {
   document.documentElement.classList.add("js");
-  document.getElementById("yr").textContent = new Date().getFullYear();
+  var yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
 
   // Mobile menu
   var btn = document.querySelector(".menu-btn");
@@ -26,20 +26,21 @@
     items.forEach(function (el) { el.classList.add("in"); });
   }
 
-  // Active nav link while scrolling
-  var links = {};
-  document.querySelectorAll("nav.main a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-  if ("IntersectionObserver" in window) {
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var a = links[en.target.id];
-        if (a && en.isIntersecting) {
-          Object.keys(links).forEach(function (k) { links[k].classList.remove("active"); });
-          if (!a.classList.contains("nav-cta")) a.classList.add("active");
-        }
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+  // Header turns solid after the hero
+  var header = document.querySelector("header.site");
+  function onScroll() { header.classList.toggle("solid", window.scrollY > 40); }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Hero video. Falls back to the animated poster if no video file is present or motion is reduced.
+  var vid = document.querySelector(".hero-video");
+  if (vid) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var sources = vid.querySelectorAll("source");
+    var last = sources[sources.length - 1];
+    if (reduce) { vid.pause(); vid.removeAttribute("autoplay"); }
+    if (last) last.addEventListener("error", function () { vid.style.display = "none"; });
+    vid.addEventListener("error", function () { vid.style.display = "none"; });
   }
 
   // Copy buttons
@@ -64,6 +65,7 @@
   var FORM_ENDPOINT = "";
   var TO = "lesa@jclaventures.com";
   var form = document.getElementById("consult-form");
+  if (!form) return;
   var status = document.getElementById("form-status");
   var name = document.getElementById("f-name");
   var email = document.getElementById("f-email");
